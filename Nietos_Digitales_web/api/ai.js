@@ -1,6 +1,7 @@
 // Función del servidor (Vercel). Recibe la conversación desde la app y la envía a Gemini.
 // La clave de Gemini se guarda en Vercel como variable de entorno GEMINI_API_KEY y nunca llega al navegador.
-const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+// Si un modelo está saturado, prueba con el siguiente.
+const MODELS = [process.env.GEMINI_MODEL || 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Solo POST' });
@@ -22,17 +23,20 @@ export default async function handler(req, res) {
     generationConfig: { temperature: 0.4, maxOutputTokens: 600, ...(json ? { responseMimeType: 'application/json' } : {}) },
   };
 
-  try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify(body),
-    });
-    const data = await r.json();
-    if (!r.ok) return res.status(502).json({ error: data?.error?.message || 'Error de Gemini' });
-    const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
-    return res.status(200).json({ text });
-  } catch (e) {
-    return res.status(502).json({ error: 'No se pudo conectar con Gemini' });
+  let last = 'No se pudo conectar con Gemini';
+  for (const model of MODELS) {
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify(body),
+      });
+      const data = await r.json();
+      if (!r.ok) { last = data?.error?.message || 'Error de Gemini'; continue; }
+      const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+      if (text) return res.status(200).json({ text, model });
+      last = 'Respuesta vacía';
+    } catch (e) { last = 'No se pudo conectar con Gemini'; }
   }
+  return res.status(502).json({ error: last });
 }
