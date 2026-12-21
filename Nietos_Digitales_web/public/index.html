@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Gloock&family=Pixelify+Sans:wght@500&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--fs:20px;--vi:light-dark(#6A1FE0,#B79BFF);--vi-s:light-dark(#F3EFFF,#231a3a);--li:#86C10F;--ink:light-dark(#141414,#F4F2FA);--gr:light-dark(#4E4A5A,#C9C3D8);--bg:light-dark(#FFFFFF,#111015);--card:light-dark(#F6F6F7,#1d1b23);--line:light-dark(#E3DDF3,#34303f);--on:light-dark(#fff,#111015)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--fs:20px;--vi:light-dark(#6A1FE0,#B79BFF);--vi-s:light-dark(#F3EFFF,#231a3a);--li:#86C10F;--ink:light-dark(#141414,#F4F2FA);--gr:light-dark(#3E3A4A,#D2CCE0);--bg:light-dark(#FFFFFF,#111015);--card:light-dark(#F6F6F7,#1d1b23);--line:light-dark(#CFC4EC,#4a4458);--on:light-dark(#fff,#111015)}
+html.dark{color-scheme:dark}
 html.hc{--vi:light-dark(#4A0FB0,#D4C2FF);--ink:light-dark(#000,#fff);--gr:light-dark(#000,#fff);--card:light-dark(#fff,#000);--bg:light-dark(#fff,#000);--line:light-dark(#000,#fff);--vi-s:light-dark(#fff,#000)}
 html.hc .tile,html.hc .card,html.hc .btn.soft{border:3px solid var(--ink)}
 *{box-sizing:border-box;min-width:0}
@@ -29,7 +29,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 #app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
 header.top{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:2px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
 header.top{position:sticky}
-.logo-btn{width:56px;height:56px;border-radius:16px;border:2px solid var(--line);background:#fff;padding:5px;cursor:pointer;overflow:hidden;flex:none}
+.logo-btn{width:56px;height:56px;border-radius:16px;border:0;background:#fff;padding:5px;cursor:pointer;overflow:hidden;flex:none}
 .logo-btn img{width:100%;height:100%;object-fit:contain;border-radius:11px;display:block}
 .menu{position:absolute;top:76px;left:14px;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:8;min-width:250px}
 .menu button{display:block;width:100%;min-height:60px;border:0;background:none;text-align:left;padding:0 12px;border-radius:12px;font-weight:700;cursor:pointer}
@@ -46,8 +46,7 @@ nav.bar button[aria-current=page]{color:var(--vi);background:var(--vi-s)}
 .btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:68px;border-radius:16px;border:0;background:var(--vi);color:var(--on);font-weight:700;cursor:pointer;padding:12px 18px;text-align:center;margin:10px 0}
 .btn.soft{background:var(--vi-s);color:var(--vi)}
 .btn.dark{background:#141414;color:#fff}
-:root[data-theme=dark] .k,html.hc .k{outline:2px solid var(--line)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .k{outline:2px solid var(--line)}}
+html.dark .k,html.hc .k{outline:2px solid var(--line)}
 .btn.line{background:none;border:2px solid var(--vi);color:var(--vi)}
 .btn svg{width:30px;height:30px;flex:none}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -102,7 +101,7 @@ textarea{min-height:130px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:16px 22px;border-radius:16px;font-weight:700;z-index:9;max-width:90%;text-align:center}
 .sample{font-size:.7em;color:var(--gr);text-align:center;margin-top:24px}
 .step{display:flex;gap:14px;margin:10px 0}.step .num{font-size:1.2em;min-width:2.2em}
-.cover{text-align:center;padding-top:28px}.logo-card{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:28px;padding:26px 30px;width:86%;max-width:380px}.logo-card img{width:100%;display:block}
+.cover{text-align:center;padding-top:28px}.logo-card{display:inline-block;background:#fff;border:0;border-radius:28px;padding:26px 30px;width:86%;max-width:380px}.logo-card img{width:100%;display:block}
 </style>
 <div id="app">
   <header class="top" id="top"></header>
@@ -187,7 +186,7 @@ const NAVS={mayor:[['inicio','Inicio',I.home],['asistente','Asistente',I.mic],['
 function go(v,push=true){if(push&&view!==v)stack.push(view);view=v;callar();render();$('main').focus({preventScroll:true});scrollTo(0,0)}
 function back(){go(stack.pop()||home(),false)}
 const home=()=>({mayor:'inicio',familia:'fam',nieto:'agenda'})[S.rol]||'inicio';
-function applyPrefs(){document.documentElement.style.setProperty('--fs',S.fs+'px');document.documentElement.classList.toggle('hc',S.hc)}
+function applyPrefs(){const d=document.documentElement;d.style.setProperty('--fs',S.fs+'px');d.classList.toggle('hc',S.hc);d.classList.toggle('dark',!!S.oscuro)}
 
 function header(){const top=$('top');top.hidden=!S.rol;if(!S.rol)return;
  const isHome=view===home();
@@ -384,13 +383,14 @@ H.puntos=()=>document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{co
 const sw=(id,on,t,d='')=>`<div class="toggle"><div><div style="font-weight:700">${t}</div>${d?`<div class="muted small">${d}</div>`:''}</div><button class="sw" role="switch" id="${id}" aria-checked="${on}" aria-label="${t}"></button></div>`;
 V.ajustes=()=>`<h1>Ajustes</h1><p class="lab">Tamaño de la letra</p><div class="chips">${[[18,'Normal'],[20,'Grande'],[24,'Muy grande']].map(([v,t])=>`<button class="chip" data-fs="${v}" aria-pressed="${S.fs===v}" style="font-size:${v}px">${t}</button>`).join('')}</div>
 ${sw('hc',S.hc,'Alto contraste','Colores más fuertes para ver mejor')}
+${sw('osc',!!S.oscuro,'Modo oscuro','Fondo oscuro, por si te molesta la luz')}
 ${sw('voz',S.voz,'Leer las respuestas en voz alta','El asistente te contesta hablando')}
 <div class="toggle"><div style="font-weight:700">Voz más despacio</div><button class="sw" role="switch" id="lento" aria-checked="${S.ritmo<1}" aria-label="Voz más despacio"></button></div>
 ${S.rol==='mayor'?sw('finf',S.familiaInformes,'Mi familia puede ver los informes','Puedes quitar el permiso cuando quieras'):''}
 <h2 style="margin-top:24px">Tu privacidad</h2><div class="card small">Solo guardamos lo necesario para tus visitas. Nunca guardamos contraseñas, códigos ni datos del banco. Si te das de baja, tus datos se bloquean un año y después se borran.</div>
 <button class="btn soft" id="rol">Cambiar de perfil</button><button class="btn line" id="reset">Volver a los datos de ejemplo</button>`;
 H.ajustes=()=>{document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{S.fs=+b.dataset.fs;render()});
- const t=(id,f)=>{const e=$(id);if(e)e.onclick=()=>{f();render()}};t('hc',()=>S.hc=!S.hc);t('voz',()=>S.voz=!S.voz);t('lento',()=>S.ritmo=S.ritmo<1?1:.8);t('finf',()=>S.familiaInformes=!S.familiaInformes);
+ const t=(id,f)=>{const e=$(id);if(e)e.onclick=()=>{f();render()}};t('hc',()=>S.hc=!S.hc);t('osc',()=>S.oscuro=!S.oscuro);t('voz',()=>S.voz=!S.voz);t('lento',()=>S.ritmo=S.ritmo<1?1:.8);t('finf',()=>S.familiaInformes=!S.familiaInformes);
  $('rol').onclick=()=>{S.rol=null;stack=[];go('bienvenida',false)};
  $('reset').onclick=()=>{const fs=S.fs;S=def();S.fs=fs;alta={paso:0};stack=[];go('bienvenida',false);toast('Datos de ejemplo restaurados')}};
 
